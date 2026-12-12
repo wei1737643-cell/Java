@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="topbar(pageTitle, breadcrumbItem)" class="app-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <!-- 移动端侧边栏切换按钮 -->
+        <button class="btn btn-sm btn-outline-custom d-lg-none" id="sidebarToggleBtn" type="button">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+
+        <!-- 面包屑导航 -->
+        <div class="page-breadcrumb">
+            <a th:href="@{/}"><i class="bi bi-house-door-fill"></i> 首页</a>
+            <span class="mx-1">/</span>
+            <span th:if="${breadcrumbItem != null}" class="text-muted" th:text="${breadcrumbItem}">所属模块</span>
+            <span th:if="${breadcrumbItem != null}" class="mx-1">/</span>
+            <span class="current" th:text="${pageTitle}">当前页面</span>
+        </div>
+    </div>
+
+    <!-- 顶部右侧快捷信息 -->
+    <div class="topbar-actions">
+        <!-- 学校学院标牌 -->
+        <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1 bg-light rounded-pill border">
+            <span class="badge bg-primary text-white" style="font-size: 0.72rem;">学校信息</span>
+            <small class="text-muted fw-semibold" style="font-size: 0.8rem;">天津理工大学中环信息学院 · 计算机工程学院</small>
+        </div>
+
+        <!-- 当前用户快速下拉/状态 -->
+        <div class="dropdown" th:if="${session.SESSION_USER != null}">
+            <button class="btn btn-sm btn-outline-custom dropdown-toggle d-flex align-items-center gap-2"
+                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle text-primary"></i>
+                <span th:text="${@teacherNameUtil.formatUserDisplayName(session.SESSION_USER)}">当前用户</span>
+                <span th:if="${session.SESSION_USER.isAdmin()}" class="badge bg-primary-subtle text-primary ms-1" style="font-size: 0.7rem;">管理员</span>
+                <span th:if="${!session.SESSION_USER.isAdmin()}" class="badge bg-info-subtle text-info ms-1" style="font-size: 0.7rem;">师生</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person-badge me-2"></i>个人信息</a></li>
+                <li><a class="dropdown-item" th:href="@{/borrow/my-records}"><i class="bi bi-journal-check me-2"></i>我的借用</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-2"></i>退出登录</a></li>
+            </ul>
+        </div>
+    </div>
+</header>
+</body>
+</html>

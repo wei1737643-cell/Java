@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>业务处理反馈 - 天津理工大学中环信息学院实验室设备资产与借用管理系统</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- 全站定制样式规范 -->
+    <link rel="stylesheet" th:href="@{/static/css/custom.css}">
+</head>
+<body>
+
+<div class="transition-wrapper">
+    <div class="transition-card">
+        <!-- 成功或失败徽标 -->
+        <div th:class="${feedback.success ? 'transition-icon success' : 'transition-icon error'}">
+            <i th:class="${feedback.success ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill'}"></i>
+        </div>
+
+        <h3 class="transition-title" th:text="${feedback.title}">操作处理成功</h3>
+        <p class="transition-subtitle" th:text="${feedback.message}">
+            业务流水已在数据库事务中安全持久化。
+        </p>
+
+        <!-- 业务流水凭证信息框 -->
+        <div class="transition-meta-box">
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">关联对象/设备：</span>
+                <span class="transition-meta-val" th:text="${feedback.itemName}">千兆三层可网管交换机</span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">业务流水号：</span>
+                <span class="transition-meta-val"><code th:text="${feedback.serialNo}">OP1730182910</code></span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">事务时间戳：</span>
+                <span class="transition-meta-val" th:text="${feedback.opTime}">2026-10-29 13:45:00</span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">处理结果：</span>
+                <span class="transition-meta-val">
+                    <span th:if="${feedback.success}" class="badge bg-success-subtle text-success">已确认完成 (COMMITTED)</span>
+                    <span th:if="${!feedback.success}" class="badge bg-danger-subtle text-danger">处理中断 (ROLLED_BACK)</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- 3秒倒计时进度条 -->
+        <div class="countdown-bar-container">
+            <div id="countdownBar" class="countdown-bar"></div>
+        </div>
+
+        <div class="text-muted small mb-4">
+            页面将在 <strong id="countdownNumber" class="text-primary fs-5" th:text="${feedback.countdownSeconds}">3</strong> 秒后自动返回...
+        </div>
+
+        <!-- 立即返回操作按钮 -->
+        <div>
+            <a th:href="@{${feedback.redirectUrl}}" id="redirectNowBtn"
+               th:class="${feedback.success ? 'btn btn-primary px-4 py-2 fw-semibold' : 'btn btn-outline-danger px-4 py-2 fw-semibold'}">
+                <i class="bi bi-arrow-return-left me-1"></i> <span th:text="${feedback.buttonText}">立即返回</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/static/js/custom.js}"></script>
+</body>
+</html>

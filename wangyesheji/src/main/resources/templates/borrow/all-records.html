@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('全校借用流水台账')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('all-borrow')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('全校借用流水台账', '借用流转')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">全校设备借用流转台账 (管理端)</h4>
+                    <p class="text-muted small mb-0">全面掌握学院所有实验室设备的借出、借用师生身份、预计送还时效及实际验收闭环状态。</p>
+                </div>
+            </div>
+
+            <!-- 检索卡片 -->
+            <div class="custom-card mb-4">
+                <div class="custom-card-body p-3 p-md-4">
+                    <form th:action="@{/borrow/all-records}" method="get" class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-6 col-lg-5">
+                            <label class="form-label" for="keyword">检索关键字</label>
+                            <input type="text" id="keyword" name="keyword" th:value="${keyword}"
+                                   class="form-control" placeholder="按设备名称、资产编号、借用人姓名或学号搜索...">
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <label class="form-label" for="status">流水状态</label>
+                            <select id="status" name="status" class="form-select">
+                                <option value="">-- 全部状态 --</option>
+                                <option value="BORROWING" th:selected="${status == 'BORROWING'}">借用中 (未归还)</option>
+                                <option value="RETURNED" th:selected="${status == 'RETURNED'}">已归还 (已办结)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-lg-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-1">
+                                <i class="bi bi-funnel-fill"></i> 筛选流水
+                            </button>
+                            <a th:href="@{/borrow/all-records}" class="btn btn-outline-custom" title="重置筛选">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="custom-card">
+                <div class="custom-card-header">
+                    <span class="custom-card-title"><i class="bi bi-clipboard2-data text-primary"></i> 借用流水明细</span>
+                    <span class="badge bg-light text-secondary border" th:text="'共查询到 ' + ${page.total} + ' 条流转凭证'">共 0 条</span>
+                </div>
+
+                <div class="custom-card-body p-0 table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                        <tr>
+                            <th style="width: 130px;">资产编号</th>
+                            <th>设备名称</th>
+                            <th>所属实验室 / 房间</th>
+                            <th>借用人 (教师规范)</th>
+                            <th>账号/学工号</th>
+                            <th>借出时间</th>
+                            <th>实际归还时间</th>
+                            <th>借用用途</th>
+                            <th style="width: 90px;">状态</th>
+                            <th style="width: 110px;" class="text-center">管理操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="10" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                                未检索到符合条件的借用流水记录
+                            </td>
+                        </tr>
+
+                        <tr th:each="record : ${page.records}">
+                            <td>
+                                <code class="fw-bold text-dark" th:text="${record.assetCode}">DEMO-COM-002</code>
+                            </td>
+                            <td>
+                                <strong class="text-dark" th:text="${record.eqName}">华为三层交换机</strong>
+                            </td>
+                            <td>
+                                <div class="text-dark" th:text="${record.labName}">计算机工程学院实验室</div>
+                                <small class="text-muted" th:text="${record.buildingName + ' ' + record.roomNo}">二号教学楼 2307</small>
+                            </td>
+                            <td>
+                                <!-- 全站教师规范: 教师显示为姓+老师，学生显示姓名 -->
+                                <span class="fw-semibold text-dark"
+                                      th:text="${record.userType == 'TEACHER' ? @teacherNameUtil.formatTeacherName(record.realName) : record.realName}">借用人</span>
+                                <span th:if="${record.userType == 'TEACHER'}" class="badge bg-success-subtle text-success ms-1" style="font-size: 0.7rem;">教师</span>
+                                <span th:if="${record.userType == 'STUDENT'}" class="badge bg-light text-secondary border ms-1" style="font-size: 0.7rem;">学生</span>
+                            </td>
+                            <td>
+                                <code th:text="${record.username}">23040201</code>
+                            </td>
+                            <td th:text="${#temporals.format(record.borrowTime, 'yyyy-MM-dd HH:mm')}">2026-10-25 09:30</td>
+                            <td th:text="${record.actualReturnTime != null ? #temporals.format(record.actualReturnTime, 'yyyy-MM-dd HH:mm') : '—'}">—</td>
+                            <td>
+                                <span class="d-inline-block text-truncate" style="max-width: 150px;" th:text="${record.borrowReason}" th:title="${record.borrowReason}">
+                                    实验用途
+                                </span>
+                            </td>
+                            <td>
+                                <span th:class="${record.statusBadgeClass}" th:text="${record.statusText}">借用中</span>
+                            </td>
+                            <td class="text-center">
+                                <!-- 管理员代办强制验收归还 -->
+                                <form th:if="${record.isBorrowing()}" th:action="@{'/borrow/return/' + ${record.recordId}}" method="post"
+                                      onsubmit="return confirm('【管理员强制归还操作】确认该设备已经完成实物验收归还并结清流水吗？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                        <i class="bi bi-check-lg me-1"></i>验收归还
+                                    </button>
+                                </form>
+                                <span th:if="${!record.isBorrowing()}" class="text-muted small">
+                                    已结清
+                                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="custom-card-header border-top border-bottom-0 py-3" th:if="${page.pages > 1}">
+                    <div class="small text-muted">
+                        第 <strong th:text="${page.current}">1</strong> / <strong th:text="${page.pages}">1</strong> 页
+                    </div>
+
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${page.current <= 1 ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{/borrow/all-records(pageNum=${page.current - 1}, keyword=${keyword}, status=${status})}"><i class="bi bi-chevron-left"></i></a>
+                            </li>
+                            <li class="page-item" th:each="p : ${#numbers.sequence(1, page.pages)}"
+                                th:classappend="${p == page.current ? 'active' : ''}">
+                                <a class="page-link" th:href="@{/borrow/all-records(pageNum=${p}, keyword=${keyword}, status=${status})}" th:text="${p}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${page.current >= page.pages ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{/borrow/all-records(pageNum=${page.current + 1}, keyword=${keyword}, status=${status})}"><i class="bi bi-chevron-right"></i></a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

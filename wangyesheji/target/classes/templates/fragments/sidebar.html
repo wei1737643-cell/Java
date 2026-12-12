@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="sidebar(activeMenu)" class="app-sidebar">
+    <!-- 侧边栏顶部品牌 -->
+    <div class="sidebar-header">
+        <a th:href="@{/}" class="sidebar-brand">
+            <i class="bi bi-cpu-fill"></i>
+            <span>实验室资产管理平台</span>
+        </a>
+    </div>
+
+    <!-- 导航菜单 -->
+    <div class="sidebar-menu">
+        <div class="menu-category">工作台</div>
+        
+        <!-- 管理员专属工作台 -->
+        <a th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}"
+           th:href="@{/admin/dashboard}"
+           th:classappend="${activeMenu == 'dashboard' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>管理工作台</span>
+        </a>
+
+        <!-- 普通师生工作台 -->
+        <a th:if="${session.SESSION_USER != null and !session.SESSION_USER.isAdmin()}"
+           th:href="@{/user/dashboard}"
+           th:classappend="${activeMenu == 'dashboard' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-speedometer2"></i>
+            <span>师生工作台</span>
+        </a>
+
+        <div class="menu-category">资产与实验室</div>
+        
+        <!-- 设备管理与组合检索 -->
+        <a th:href="@{/equipment/list}"
+           th:classappend="${activeMenu == 'equipment' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-motherboard-fill"></i>
+            <span>设备资产台账</span>
+        </a>
+
+        <!-- 实验室名录 -->
+        <a th:href="@{/laboratory/list}"
+           th:classappend="${activeMenu == 'laboratory' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-building-fill-check"></i>
+            <span>实验室名录</span>
+        </a>
+
+        <div class="menu-category">借用与流转</div>
+        
+        <!-- 我的借用记录 (所有师生均可查) -->
+        <a th:href="@{/borrow/my-records}"
+           th:classappend="${activeMenu == 'my-borrow' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-journal-bookmark-fill"></i>
+            <span>我的借用记录</span>
+        </a>
+
+        <!-- 全部借用台账 (仅管理员可见) -->
+        <a th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}"
+           th:href="@{/borrow/all-records}"
+           th:classappend="${activeMenu == 'all-borrow' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-clipboard2-data-fill"></i>
+            <span>全校借用流水</span>
+        </a>
+
+        <div class="menu-category">系统设置</div>
+        
+        <a th:href="@{/profile}"
+           th:classappend="${activeMenu == 'profile' ? 'active' : ''}"
+           class="sidebar-item">
+            <i class="bi bi-person-badge-fill"></i>
+            <span>个人账号信息</span>
+        </a>
+
+        <a th:href="@{/logout}"
+           class="sidebar-item text-danger">
+            <i class="bi bi-box-arrow-right text-danger"></i>
+            <span>退出登录</span>
+        </a>
+    </div>
+
+    <!-- 侧边栏底部用户信息 -->
+    <div class="sidebar-footer" th:if="${session.SESSION_USER != null}">
+        <div class="user-badge-sidebar">
+            <div class="user-avatar-circle">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="user-info-text">
+                <div class="name" th:text="${@teacherNameUtil.formatUserDisplayName(session.SESSION_USER)}">用户称谓</div>
+                <div class="role" th:text="${session.SESSION_USER.isAdmin() ? '系统管理员' : (session.SESSION_USER.userType == 'TEACHER' ? '专任教师' : '在校学生')}">角色身份</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

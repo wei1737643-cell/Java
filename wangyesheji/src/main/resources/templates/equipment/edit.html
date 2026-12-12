@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('编辑设备资产')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('equipment')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('编辑设备资产', '资产管理')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">编辑设备资产信息</h4>
+                    <p class="text-muted small mb-0">修改设备参数、所属实验室或负责人，历史流转记录将持续同步关联合同。</p>
+                </div>
+                <div>
+                    <a th:href="@{/equipment/list}" class="btn btn-outline-custom">
+                        <i class="bi bi-arrow-left me-1"></i> 返回设备列表
+                    </a>
+                </div>
+            </div>
+
+            <form th:action="@{/equipment/edit}" method="post" th:object="${form}">
+                <input type="hidden" th:field="*{eqId}">
+
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> 表单填写存在错误，请核对红色提示项。
+                </div>
+
+                <div class="row g-4">
+                    <!-- 左侧基础与参数 -->
+                    <div class="col-12 col-lg-7">
+                        <div class="custom-card mb-4">
+                            <div class="custom-card-header">
+                                <h5 class="custom-card-title"><i class="bi bi-pencil-square text-primary"></i> 资产核心信息</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="mb-3">
+                                    <label class="form-label required" for="assetCode">资产编号 (唯一标识)</label>
+                                    <input type="text" id="assetCode" th:field="*{assetCode}" class="form-control" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('assetCode')}" th:errors="*{assetCode}"></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required" for="eqName">设备名称</label>
+                                    <input type="text" id="eqName" th:field="*{eqName}" class="form-control" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('eqName')}" th:errors="*{eqName}"></div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label required" for="category">设备类别</label>
+                                        <input type="text" id="category" th:field="*{category}" class="form-control" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label required" for="status">当前设备状态</label>
+                                        <!-- 如果当前设备是借出状态，禁止直接切换为空闲 -->
+                                        <select id="status" th:field="*{status}" class="form-select" th:disabled="${form.status == 1}">
+                                            <option value="0">空闲 (可借用)</option>
+                                            <option value="1" th:if="${form.status == 1}">借出 (使用中 - 归还前不可更改)</option>
+                                            <option value="2">维修中 (维护中)</option>
+                                        </select>
+                                        <input type="hidden" th:if="${form.status == 1}" name="status" value="1">
+                                        <small th:if="${form.status == 1}" class="text-warning d-block mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>当前设备处于借出状态，必须通过归还流水恢复状态。
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 规格参数 -->
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <h5 class="custom-card-title"><i class="bi bi-sliders text-primary"></i> 规格型号与技术说明</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="mb-3">
+                                    <label class="form-label" for="modelSpec">规格型号</label>
+                                    <input type="text" id="modelSpec" th:field="*{modelSpec}" class="form-control">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="description">技术参数及说明</label>
+                                    <textarea id="description" th:field="*{description}" class="form-control" rows="4"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧实验室与管理 -->
+                    <div class="col-12 col-lg-5">
+                        <div class="custom-card mb-4">
+                            <div class="custom-card-header">
+                                <h5 class="custom-card-title"><i class="bi bi-building text-primary"></i> 空间分配与责任人</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="mb-3">
+                                    <label class="form-label required" for="labId">所属实验室</label>
+                                    <select id="labId" th:field="*{labId}" class="form-select" required>
+                                        <option th:each="lab : ${labs}"
+                                                th:value="${lab.labId}"
+                                                th:text="${lab.labName + ' (' + lab.buildingName + ' ' + lab.roomNo + ')'}">
+                                            计算机工程学院实验室 (二号教学楼 2307)
+                                        </option>
+                                    </select>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('labId')}" th:errors="*{labId}"></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="keeper">设备责任教师姓名</label>
+                                    <input type="text" id="keeper" th:field="*{keeper}" class="form-control" placeholder="输入教师姓名">
+                                    <small class="text-primary d-block mt-1">
+                                        <i class="bi bi-info-circle me-1"></i>全站称呼展示规范：统一以“姓＋老师”显示。
+                                    </small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="buyDate">购置日期</label>
+                                    <input type="date" id="buyDate" th:field="*{buyDate}" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 保存提交 -->
+                        <div class="custom-card">
+                            <div class="custom-card-body d-flex flex-column gap-2">
+                                <button type="submit" class="btn btn-primary py-2.5 fw-semibold shadow-sm">
+                                    <i class="bi bi-save2 me-1"></i> 保存修改内容
+                                </button>
+                                <a th:href="@{/equipment/list}" class="btn btn-outline-custom text-center">
+                                    取消并返回
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

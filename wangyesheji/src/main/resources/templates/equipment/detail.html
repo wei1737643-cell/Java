@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('设备资产详情')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('equipment')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('设备资产详情', '资产管理')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1" th:text="${equipment.eqName}">设备名称</h4>
+                    <p class="text-muted small mb-0">查看资产台账属性、空间归属、设备责任人及在线借用状态。</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/equipment/list}" class="btn btn-outline-custom">
+                        <i class="bi bi-arrow-left me-1"></i> 返回列表
+                    </a>
+                    <a th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}"
+                       th:href="@{'/equipment/edit/' + ${equipment.eqId}}" class="btn btn-primary">
+                        <i class="bi bi-pencil-square me-1"></i> 编辑本设备
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- 设备主要参数卡片 -->
+                <div class="col-12 col-lg-8">
+                    <div class="custom-card mb-4">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title"><i class="bi bi-cpu text-primary"></i> 资产台账技术卡片</h5>
+                            <span th:class="${equipment.statusBadgeClass}" th:text="${equipment.statusText}">空闲</span>
+                        </div>
+                        <div class="custom-card-body">
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-sm-6">
+                                    <div class="text-muted small">资产编号 (唯一标识)</div>
+                                    <div class="fs-6 fw-bold text-dark mt-1">
+                                        <code th:text="${equipment.assetCode}">DEMO-COM-001</code>
+                                        <span th:if="${equipment.isDemo == 1}" class="badge bg-secondary-subtle text-secondary ms-1">演示资产</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="text-muted small">设备资产类别</div>
+                                    <div class="fs-6 fw-semibold text-dark mt-1" th:text="${equipment.category}">计算机硬件</div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="text-muted small">规格型号 / 硬件配置</div>
+                                    <div class="fs-6 fw-normal text-dark mt-1" th:text="${equipment.modelSpec != null ? equipment.modelSpec : '—'}">Dell Precision 3660</div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="text-muted small">设备购置日期</div>
+                                    <div class="fs-6 fw-normal text-dark mt-1" th:text="${equipment.buyDate != null ? equipment.buyDate : '未登记'}">2023-09-15</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div>
+                                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-card-text text-primary me-1"></i> 设备说明与技术规范</h6>
+                                <div class="p-3 bg-light rounded-3 text-secondary" style="line-height: 1.7;"
+                                     th:text="${equipment.description != null and !equipment.description.isEmpty() ? equipment.description : '该设备暂未录入附加说明文档。'}">
+                                    设备技术参数说明
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 存放空间与借用操作卡片 -->
+                <div class="col-12 col-lg-4">
+                    <!-- 实验室位置卡片 -->
+                    <div class="custom-card mb-4">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title"><i class="bi bi-geo-alt-fill text-primary"></i> 所在实验室与责任人</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <div class="mb-3">
+                                <div class="text-muted small">所属实验室</div>
+                                <div class="fw-bold text-dark mt-1" th:text="${equipment.labName}">计算机工程学院实验室</div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="text-muted small">具体存放楼栋与房间</div>
+                                <div class="fw-semibold text-primary mt-1" th:text="${equipment.fullLocation}">二号教学楼 2307</div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="text-muted small">设备责任教师 (全站规范)</div>
+                                <div class="mt-1">
+                                    <span class="badge bg-light text-primary border fs-6 px-2.5 py-1.5"
+                                          th:text="${@teacherNameUtil.formatTeacherName(equipment.keeper)}">李老师</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 办理借用操作卡片 -->
+                    <div class="custom-card">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title"><i class="bi bi-cart3 text-primary"></i> 设备在线借用</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <!-- 空闲且普通师生 -->
+                            <div th:if="${equipment.status == 0 and session.SESSION_USER != null and !session.SESSION_USER.isAdmin()}">
+                                <p class="text-success small mb-3">
+                                    <i class="bi bi-check-circle-fill me-1"></i> 该设备当前处于空闲状态，您可以提交实验用途并借出。
+                                </p>
+                                <button type="button" class="btn btn-primary w-100 py-2 fw-semibold"
+                                        data-bs-toggle="modal" data-bs-target="#borrowModal">
+                                    <i class="bi bi-cart-plus me-1"></i> 立即办理借用
+                                </button>
+                            </div>
+
+                            <!-- 借出状态 -->
+                            <div th:if="${equipment.status == 1}">
+                                <div class="alert alert-primary py-2 px-3 small mb-0">
+                                    <i class="bi bi-info-circle-fill me-1"></i> 设备正在借出流转中，请等待按期送还后再行申请。
+                                </div>
+                            </div>
+
+                            <!-- 维修状态 -->
+                            <div th:if="${equipment.status == 2}">
+                                <div class="alert alert-warning py-2 px-3 small mb-0">
+                                    <i class="bi bi-tools me-1"></i> 设备正在检修校验中，暂不对外借出。
+                                </div>
+                            </div>
+
+                            <!-- 管理员身份提示 -->
+                            <div th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin() and equipment.status == 0}">
+                                <p class="text-muted small mb-0">管理员可在设备列表或上方直接编辑资产或将其标记为维修中。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- 借用模态弹窗 -->
+<div class="modal fade" id="borrowModal" tabindex="-1" aria-labelledby="borrowModalLabel" aria-hidden="true"
+     th:if="${session.SESSION_USER != null and !session.SESSION_USER.isAdmin()}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" id="borrowModalLabel">
+                    <i class="bi bi-cart-check-fill text-primary me-1"></i> 办理设备借用申请
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/borrow/apply}" method="post">
+                <div class="modal-body p-4">
+                    <input type="hidden" name="eqId" th:value="${equipment.eqId}">
+
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="mb-1"><small class="text-muted">拟借用设备：</small> <strong class="text-dark" th:text="${equipment.eqName}">设备名称</strong></div>
+                        <div class="mb-1"><small class="text-muted">资产编号：</small> <code class="fw-bold" th:text="${equipment.assetCode}">DEMO-001</code></div>
+                        <div><small class="text-muted">所在位置：</small> <span class="text-primary" th:text="${equipment.fullLocation}">二号教学楼 2307</span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label required" for="borrowReason">借用用途与实验课程</label>
+                        <textarea class="form-control" id="borrowReason" name="borrowReason" rows="3"
+                                  placeholder="请详细说明所属课程、指导教师及实验用途（例如：计算机网络实训课程拓扑配置）..." required></textarea>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label" for="expectedReturnTime">预计归还时间 (可选)</label>
+                        <input type="datetime-local" class="form-control" id="expectedReturnTime" name="expectedReturnTime">
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i> 确认借出
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

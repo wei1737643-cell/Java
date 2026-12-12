@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('实验室名录与管理')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('laboratory')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('实验室名录与空间', '实验室管理')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">学院实验室名录与空间管理</h4>
+                    <p class="text-muted small mb-0">包含计算机工程学院及关联教学实训室，作为全院设备资产存放的物理基础。</p>
+                </div>
+                <div th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}">
+                    <a th:href="@{/laboratory/add}" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+                        <i class="bi bi-plus-lg"></i> 新增实验室空间
+                    </a>
+                </div>
+            </div>
+
+            <!-- 实验室表格卡片 -->
+            <div class="custom-card">
+                <div class="custom-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="custom-card-title"><i class="bi bi-buildings-fill text-primary"></i> 实验室信息台账</span>
+                        <span class="badge bg-light text-secondary border">3间正式基础实验室已入库</span>
+                    </div>
+                </div>
+
+                <div class="custom-card-body p-0 table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                        <tr>
+                            <th style="width: 70px;">序号</th>
+                            <th>实验室名称</th>
+                            <th>所属楼栋</th>
+                            <th>房间号</th>
+                            <th>功能定位 / 教学实训说明</th>
+                            <th>基础性质</th>
+                            <th>状态</th>
+                            <th th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}" style="width: 140px;" class="text-center">管理操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="lab, iterStat : ${labs}">
+                            <td class="text-muted" th:text="${iterStat.count}">1</td>
+                            <td>
+                                <strong class="text-dark" th:text="${lab.labName}">计算机工程学院实验室</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border" th:text="${lab.buildingName}">二号教学楼</span>
+                            </td>
+                            <td>
+                                <code class="fw-bold fs-6 text-primary" th:text="${lab.roomNo}">2307</code>
+                            </td>
+                            <td>
+                                <small class="text-secondary" th:text="${lab.description != null ? lab.description : '—'}">
+                                    承担计算机软硬件教学与综合实训
+                                </small>
+                            </td>
+                            <td>
+                                <span th:if="${lab.isDemo == 0}" class="badge bg-success-subtle text-success">
+                                    <i class="bi bi-shield-check me-1"></i>正式基础数据
+                                </span>
+                                <span th:if="${lab.isDemo == 1}" class="badge bg-secondary-subtle text-secondary">
+                                    演示扩展数据
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${lab.enabled == 1}" class="badge bg-success text-white">启用中</span>
+                                <span th:if="${lab.enabled == 0}" class="badge bg-danger text-white">已停用</span>
+                            </td>
+                            <td th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}" class="text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- 编辑按钮 -->
+                                    <a th:href="@{'/laboratory/edit/' + ${lab.labId}}" class="btn btn-sm btn-outline-primary" title="修改实验室信息">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <!-- 启用/停用按钮 -->
+                                    <form th:action="@{'/laboratory/toggle/' + ${lab.labId}}" method="post" class="d-inline"
+                                          th:onsubmit="return confirm('确定要切换该实验室的启用/停用状态吗？若名下有设备将受到安全拦截。');">
+                                        <button type="submit" th:class="${lab.enabled == 1 ? 'btn btn-sm btn-outline-danger' : 'btn btn-sm btn-outline-success'}"
+                                                th:title="${lab.enabled == 1 ? '停用实验室' : '启用实验室'}">
+                                            <i th:class="${lab.enabled == 1 ? 'bi bi-slash-circle' : 'bi bi-check-circle'}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

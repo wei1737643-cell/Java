@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('个人信息')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('profile')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('个人账号信息', '用户中心')}"></header>
+
+        <main class="app-content">
+            <div class="mb-4">
+                <h4 class="fw-bold text-dark mb-1">个人信息与安全设置</h4>
+                <p class="text-muted small mb-0">查看您的系统身份档案与密码安全管理。</p>
+            </div>
+
+            <!-- 提示信息 -->
+            <div th:if="${pwdSuccess != null}" class="alert alert-success py-2 px-3 small rounded-3 mb-3">
+                <i class="bi bi-check-circle-fill me-1"></i> <span th:text="${pwdSuccess}">密码修改成功</span>
+            </div>
+            <div th:if="${pwdError != null}" class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> <span th:text="${pwdError}">错误提示</span>
+            </div>
+
+            <div class="row g-4">
+                <!-- 基本身份信息卡片 -->
+                <div class="col-12 col-lg-6">
+                    <div class="custom-card h-100">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title"><i class="bi bi-person-lines-fill text-primary"></i> 账号身份档案</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                                <div class="user-avatar-circle" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-0" th:text="${displayName}">称呼</h5>
+                                    <div class="text-muted small mt-1">
+                                        <span th:if="${user.isAdmin()}" class="badge bg-primary text-white">系统管理员 (ADMIN)</span>
+                                        <span th:if="${!user.isAdmin() and user.userType == 'TEACHER'}" class="badge bg-success text-white">专任教师</span>
+                                        <span th:if="${!user.isAdmin() and user.userType == 'STUDENT'}" class="badge bg-info text-white">在校学生</span>
+                                        <span th:if="${user.isDemo == 1}" class="badge bg-secondary-subtle text-secondary ms-1">演示账号</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-sm-6">
+                                    <small class="text-muted">登录账号 (工号/学号)</small>
+                                    <div class="fw-semibold text-dark fs-6 mt-1" th:text="${user.username}">teacher01</div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <small class="text-muted">数据库登记姓名</small>
+                                    <div class="fw-semibold text-dark fs-6 mt-1" th:text="${user.realName}">张建国</div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <small class="text-muted">全站前台规范称呼</small>
+                                    <div class="fw-semibold text-primary fs-6 mt-1" th:text="${displayName}">张老师</div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <small class="text-muted">账号当前状态</small>
+                                    <div class="mt-1">
+                                        <span th:if="${user.enabled == 1}" class="badge bg-success-subtle text-success">正常启用</span>
+                                        <span th:if="${user.enabled == 0}" class="badge bg-danger-subtle text-danger">已被停用</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 p-3 bg-light rounded-3 border">
+                                <div class="small text-muted" style="line-height: 1.6;">
+                                    <strong>所属单位：</strong>天津理工大学中环信息学院 · 计算机工程学院<br>
+                                    <strong>全站规则：</strong>教师账号姓名受全局“姓＋老师”显示规范保护，前台及流转记录中已完成脱敏统一格式化。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 修改密码卡片 -->
+                <div class="col-12 col-lg-6">
+                    <div class="custom-card h-100">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title"><i class="bi bi-shield-lock-fill text-primary"></i> 修改登录密码</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <form th:action="@{/profile/update-password}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label required" for="oldPassword">当前原密码</label>
+                                    <input type="password" id="oldPassword" name="oldPassword" class="form-control"
+                                           placeholder="请输入当前原密码进行安全核实" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required" for="newPassword">新登录密码</label>
+                                    <input type="password" id="newPassword" name="newPassword" class="form-control"
+                                           placeholder="请输入新密码 (不少于6位)" required>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label required" for="confirmPassword">确认新密码</label>
+                                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+                                           placeholder="请再次输入新密码" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                                    <i class="bi bi-check2 me-1"></i> 确认更新密码
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

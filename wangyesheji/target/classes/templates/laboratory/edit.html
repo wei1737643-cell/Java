@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('编辑实验室')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('laboratory')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('编辑实验室', '实验室管理')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">编辑实验室空间信息</h4>
+                    <p class="text-muted small mb-0">更新所属楼栋、房间号及教学职能说明。</p>
+                </div>
+                <div>
+                    <a th:href="@{/laboratory/list}" class="btn btn-outline-custom">
+                        <i class="bi bi-arrow-left me-1"></i> 返回名录
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8">
+                    <div class="custom-card">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title"><i class="bi bi-pencil-square text-primary"></i> 修改实验室属性</h5>
+                            <span th:if="${room.isDemo == 0}" class="badge bg-success-subtle text-success">
+                                <i class="bi bi-shield-check me-1"></i>真实基础实验室
+                            </span>
+                        </div>
+                        <div class="custom-card-body p-4">
+                            <form th:action="@{/laboratory/edit}" method="post" th:object="${form}">
+                                <input type="hidden" th:field="*{labId}">
+
+                                <div class="mb-3">
+                                    <label class="form-label required" for="labName">实验室名称</label>
+                                    <input type="text" id="labName" th:field="*{labName}" class="form-control" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('labName')}" th:errors="*{labName}"></div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label required" for="buildingName">所属楼栋</label>
+                                        <input type="text" id="buildingName" th:field="*{buildingName}" class="form-control" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('buildingName')}" th:errors="*{buildingName}"></div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label required" for="roomNo">房间号 / 门牌号</label>
+                                        <input type="text" id="roomNo" th:field="*{roomNo}" class="form-control" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('roomNo')}" th:errors="*{roomNo}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="description">功能定位与教学说明</label>
+                                    <textarea id="description" th:field="*{description}" class="form-control" rows="3"></textarea>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label required">运行状态</label>
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" id="enabled1" th:field="*{enabled}" value="1">
+                                            <label class="form-check-label" for="enabled1">启用开放中</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" id="enabled0" th:field="*{enabled}" value="0">
+                                            <label class="form-check-label" for="enabled0">暂停使用 (停用)</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                                        <i class="bi bi-save2 me-1"></i> 保存修改
+                                    </button>
+                                    <a th:href="@{/laboratory/list}" class="btn btn-outline-custom">取消</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

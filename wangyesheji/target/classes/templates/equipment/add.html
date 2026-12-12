@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('录入新设备资产')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('equipment')}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/header :: topbar('录入新设备资产', '资产管理')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">录入新设备资产</h4>
+                    <p class="text-muted small mb-0">登记学院实验室设备信息，建立资产唯一识别卡并纳入在线借用管理。</p>
+                </div>
+                <div>
+                    <a th:href="@{/equipment/list}" class="btn btn-outline-custom">
+                        <i class="bi bi-arrow-left me-1"></i> 返回设备列表
+                    </a>
+                </div>
+            </div>
+
+            <!-- 表单分组卡片 -->
+            <form th:action="@{/equipment/add}" method="post" th:object="${form}">
+                <!-- 错误汇总提示 -->
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> 请检查表单必填项并按要求更正后重新提交。
+                </div>
+
+                <div class="row g-4">
+                    <!-- 左栏: 基本信息与位置 -->
+                    <div class="col-12 col-lg-7">
+                        <div class="custom-card mb-4">
+                            <div class="custom-card-header">
+                                <h5 class="custom-card-title"><i class="bi bi-info-circle text-primary"></i> 基础资产信息</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="mb-3">
+                                    <label class="form-label required" for="assetCode">资产编号 (唯一标识)</label>
+                                    <input type="text" id="assetCode" th:field="*{assetCode}" class="form-control"
+                                           placeholder="例如: DEMO-COM-005 或学校资产卡号" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('assetCode')}" th:errors="*{assetCode}"></div>
+                                    <small class="text-muted">资产编号作为系统唯一主键索引，保存后不可重复。</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label required" for="eqName">设备名称</label>
+                                    <input type="text" id="eqName" th:field="*{eqName}" class="form-control"
+                                           placeholder="例如: 高精度数字示波器 200MHz" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('eqName')}" th:errors="*{eqName}"></div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label required" for="category">设备资产类别</label>
+                                        <input type="text" id="category" th:field="*{category}" class="form-control"
+                                               placeholder="如: 计算机硬件 / 实验仪器 / 机械加工" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label required" for="status">初始运行状态</label>
+                                        <select id="status" th:field="*{status}" class="form-select" required>
+                                            <option value="0">空闲 (可立即开放借用)</option>
+                                            <option value="2">维修中 (维护或校验中)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 规格参数 -->
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <h5 class="custom-card-title"><i class="bi bi-sliders text-primary"></i> 规格型号与技术说明</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="mb-3">
+                                    <label class="form-label" for="modelSpec">规格型号 / 硬件配置</label>
+                                    <input type="text" id="modelSpec" th:field="*{modelSpec}" class="form-control"
+                                           placeholder="例如: 酷睿i7-13700 / 32G / 1TB SSD / 4K显示器">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="description">设备技术说明及实验范围</label>
+                                    <textarea id="description" th:field="*{description}" class="form-control" rows="4"
+                                              placeholder="补充该设备的主要技术指标、适用实验实训课程及注意事项..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右栏: 实验室空间分配与责任人 -->
+                    <div class="col-12 col-lg-5">
+                        <div class="custom-card mb-4">
+                            <div class="custom-card-header">
+                                <h5 class="custom-card-title"><i class="bi bi-building text-primary"></i> 所属实验室与管理</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="mb-3">
+                                    <label class="form-label required" for="labId">分配所属实验室</label>
+                                    <select id="labId" th:field="*{labId}" class="form-select" required>
+                                        <option value="">-- 请选择实验室 --</option>
+                                        <option th:each="lab : ${labs}"
+                                                th:value="${lab.labId}"
+                                                th:text="${lab.labName + ' (' + lab.buildingName + ' ' + lab.roomNo + ')'}">
+                                            计算机工程学院实验室 (二号教学楼 2307)
+                                        </option>
+                                    </select>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('labId')}" th:errors="*{labId}"></div>
+                                    <small class="text-muted">设备必须归属于数据库中真实启用状态的实验室。</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="keeper">设备责任教师姓名</label>
+                                    <input type="text" id="keeper" th:field="*{keeper}" class="form-control"
+                                           placeholder="输入教师姓名 (如: 张建国 或 欧阳晓华)">
+                                    <small class="text-primary d-block mt-1">
+                                        <i class="bi bi-info-circle me-1"></i>全站规范：前台将统一以“姓＋老师”（如：张老师、欧阳老师）展示。
+                                    </small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="buyDate">购置登记日期</label>
+                                    <input type="date" id="buyDate" th:field="*{buyDate}" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 提交操作栏 -->
+                        <div class="custom-card">
+                            <div class="custom-card-body d-flex flex-column gap-2">
+                                <button type="submit" class="btn btn-primary py-2.5 fw-semibold shadow-sm">
+                                    <i class="bi bi-check2-circle me-1"></i> 保存并登记入库
+                                </button>
+                                <a th:href="@{/equipment/list}" class="btn btn-outline-custom text-center">
+                                    取消并返回
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

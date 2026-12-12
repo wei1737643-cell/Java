@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('师生实验工作台')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- 侧边栏 -->
+    <div th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></div>
+
+    <!-- 主展示区 -->
+    <div class="app-main">
+        <!-- 顶部导航 -->
+        <header th:replace="~{fragments/header :: topbar('师生工作台', '实验中心')}"></header>
+
+        <!-- 内容区域 -->
+        <main class="app-content">
+            <!-- 欢迎条 -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">
+                        您好，<span class="text-primary" th:text="${displayName}">同学</span>！
+                    </h4>
+                    <p class="text-muted small mb-0">欢迎使用天津理工大学中环信息学院实验室设备资产与借用服务，您可以查询实验仪器并办理在线借用。</p>
+                </div>
+                <div>
+                    <a th:href="@{/equipment/list}" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+                        <i class="bi bi-search"></i> 查找可借用设备
+                    </a>
+                </div>
+            </div>
+
+            <!-- 师生核心指标卡片 -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">全院空闲可用设备</div>
+                            <div class="stat-value text-success" th:text="${stats.availableEquipment}">0</div>
+                        </div>
+                        <div class="stat-icon success">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">我正在借用的设备</div>
+                            <div class="stat-value text-primary" th:text="${stats.myBorrowingCount}">0</div>
+                        </div>
+                        <div class="stat-icon primary">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">我的历史借用总次数</div>
+                            <div class="stat-value text-dark" th:text="${stats.myTotalBorrowCount}">0</div>
+                        </div>
+                        <div class="stat-icon info">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">开放实验实训室</div>
+                            <div class="stat-value text-muted" th:text="${stats.totalLabs}">3</div>
+                        </div>
+                        <div class="stat-icon warning">
+                            <i class="bi bi-building"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 实验室快速导航 & 我的近期借用 -->
+            <div class="row g-4 mb-4">
+                <!-- 重点实验室地点速查 -->
+                <div class="col-12 col-lg-5">
+                    <div class="custom-card h-100">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title">
+                                <i class="bi bi-geo-alt-fill text-primary"></i> 实验教学机房与实训室地点
+                            </h5>
+                        </div>
+                        <div class="custom-card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <div th:each="lab : ${stats.labStats}" class="list-group-item p-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="fw-bold text-dark" th:text="${lab.labName}">计算机工程学院实验室</div>
+                                        <span class="badge bg-light text-secondary border" th:text="${lab.fullLocation}">二号教学楼 2307</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center small">
+                                        <span class="text-muted">当前在库设备：<strong th:text="${lab.equipmentCount}">0</strong> 台</span>
+                                        <span class="text-success">空闲可借：<strong th:text="${lab.availableCount}">0</strong> 台</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 我的借用流水 -->
+                <div class="col-12 col-lg-7">
+                    <div class="custom-card h-100">
+                        <div class="custom-card-header">
+                            <h5 class="custom-card-title">
+                                <i class="bi bi-card-checklist text-primary"></i> 我的近期设备借用记录
+                            </h5>
+                            <a th:href="@{/borrow/my-records}" class="text-primary small text-decoration-none">进入借用台账 <i class="bi bi-chevron-right"></i></a>
+                        </div>
+                        <div class="custom-card-body p-0 table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                <tr>
+                                    <th>借用设备</th>
+                                    <th>所属实验室</th>
+                                    <th>借出时间</th>
+                                    <th>状态 / 操作</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(stats.recentBorrows)}">
+                                    <td colspan="4" class="text-center py-4 text-muted">
+                                        您当前没有借用记录，需要设备可前往 <a th:href="@{/equipment/list}" class="text-primary">设备台账</a> 查找！
+                                    </td>
+                                </tr>
+                                <tr th:each="record : ${stats.recentBorrows}">
+                                    <td>
+                                        <div class="fw-semibold text-dark" th:text="${record.eqName}">设备名称</div>
+                                        <small class="text-muted" th:text="${record.assetCode}">DEMO-COM-001</small>
+                                    </td>
+                                    <td>
+                                        <span th:text="${record.labName}">实验室</span>
+                                        <div class="small text-muted" th:text="${record.buildingName + ' ' + record.roomNo}">二号楼 2307</div>
+                                    </td>
+                                    <td th:text="${#temporals.format(record.borrowTime, 'yyyy-MM-dd HH:mm')}">2026-10-25 09:30</td>
+                                    <td>
+                                        <span th:if="${!record.isBorrowing()}" th:class="${record.statusBadgeClass}" th:text="${record.statusText}">已归还</span>
+                                        <form th:if="${record.isBorrowing()}" th:action="@{'/borrow/return/' + ${record.recordId}}" method="post" class="d-inline"
+                                              onsubmit="return confirm('确认已将设备完好送还实验室并办理归还吗？');">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                                <i class="bi bi-box-arrow-in-down-left"></i> 确认归还
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

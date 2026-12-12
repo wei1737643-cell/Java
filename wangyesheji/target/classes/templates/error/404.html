@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 资源未找到 - 天津理工大学中环信息学院实验室设备资产与借用管理系统</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- 全站定制样式规范 -->
+    <link rel="stylesheet" th:href="@{/static/css/custom.css}">
+</head>
+<body>
+
+<div class="transition-wrapper">
+    <div class="transition-card">
+        <div class="transition-icon" style="background-color: #F1F5F9; color: #64748B;">
+            <i class="bi bi-question-circle-fill"></i>
+        </div>
+
+        <h3 class="transition-title">404 页面或资产不存在</h3>
+        <p class="transition-subtitle">
+            您访问的页面链接可能已失效，或者该设备/实验室已被归档移除。
+        </p>
+
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-primary px-4 py-2 fw-semibold">
+                <i class="bi bi-house-door-fill me-1"></i> 返回系统首页
+            </a>
+            <a th:href="@{/equipment/list}" class="btn btn-outline-custom px-4 py-2">
+                <i class="bi bi-motherboard me-1"></i> 浏览设备台账
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

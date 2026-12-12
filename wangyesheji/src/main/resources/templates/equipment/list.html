@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('设备资产台账')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- 侧边栏 -->
+    <div th:replace="~{fragments/sidebar :: sidebar('equipment')}"></div>
+
+    <div class="app-main">
+        <!-- 顶部导航 -->
+        <header th:replace="~{fragments/header :: topbar('设备资产台账', '资产管理')}"></header>
+
+        <main class="app-content">
+            <!-- 页面标题与操作 -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">实验室设备资产台账</h4>
+                    <p class="text-muted small mb-0">提供全院计算机工程学院及关联实验室设备的多条件组合查询、状态跟踪与借用流转。</p>
+                </div>
+                <div th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}">
+                    <a th:href="@{/equipment/add}" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+                        <i class="bi bi-plus-lg"></i> 录入新设备
+                    </a>
+                </div>
+            </div>
+
+            <!-- 多条件组合查询筛选卡片 (重点展示后端组合检索能力) -->
+            <div class="custom-card mb-4">
+                <div class="custom-card-body p-3 p-md-4">
+                    <form th:action="@{/equipment/list}" method="get" class="row g-3 align-items-end">
+                        <!-- 设备名称模糊检索 -->
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <label class="form-label" for="keyword">设备名称关键字</label>
+                            <input type="text" id="keyword" name="keyword" th:value="${queryDTO.keyword}"
+                                   class="form-control" placeholder="输入名称模糊搜索...">
+                        </div>
+
+                        <!-- 所属实验室下拉筛选 -->
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <label class="form-label" for="labId">所属实验室</label>
+                            <select id="labId" name="labId" class="form-select">
+                                <option value="">-- 全部实验室 --</option>
+                                <option th:each="lab : ${labs}"
+                                        th:value="${lab.labId}"
+                                        th:text="${lab.labName + ' (' + lab.buildingName + ' ' + lab.roomNo + ')'}"
+                                        th:selected="${queryDTO.labId != null and queryDTO.labId == lab.labId}">
+                                    计算机工程学院实验室
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 设备状态筛选 -->
+                        <div class="col-12 col-sm-6 col-lg-2">
+                            <label class="form-label" for="status">设备运行状态</label>
+                            <select id="status" name="status" class="form-select">
+                                <option value="">-- 全部状态 --</option>
+                                <option value="0" th:selected="${queryDTO.status != null and queryDTO.status == 0}">空闲 (可借)</option>
+                                <option value="1" th:selected="${queryDTO.status != null and queryDTO.status == 1}">借出 (使用中)</option>
+                                <option value="2" th:selected="${queryDTO.status != null and queryDTO.status == 2}">维修中 (维护)</option>
+                            </select>
+                        </div>
+
+                        <!-- 设备类别筛选 -->
+                        <div class="col-12 col-sm-6 col-lg-2">
+                            <label class="form-label" for="category">设备资产类别</label>
+                            <select id="category" name="category" class="form-select">
+                                <option value="">-- 全部类别 --</option>
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat}"
+                                        th:text="${cat}"
+                                        th:selected="${queryDTO.category != null and queryDTO.category == cat}">
+                                    计算机硬件
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 检索与重置按钮 -->
+                        <div class="col-12 col-lg-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-1">
+                                <i class="bi bi-funnel-fill"></i> 组合查询
+                            </button>
+                            <a th:href="@{/equipment/list}" class="btn btn-outline-custom" title="清空全部筛选条件">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 设备资产列表卡片 -->
+            <div class="custom-card">
+                <div class="custom-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="custom-card-title"><i class="bi bi-table text-primary"></i> 设备明细列表</span>
+                        <span class="badge bg-light text-secondary border" th:text="'共检索到 ' + ${page.total} + ' 台设备'">共 0 台</span>
+                    </div>
+                </div>
+
+                <div class="custom-card-body p-0 table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                        <tr>
+                            <th style="width: 140px;">资产编号</th>
+                            <th>设备名称</th>
+                            <th>所属实验室 / 存放位置</th>
+                            <th>设备类别</th>
+                            <th>规格型号</th>
+                            <th>负责人(全站规范)</th>
+                            <th style="width: 100px;">状态</th>
+                            <th style="width: 170px;" class="text-center">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- 空结果状态展示 -->
+                        <tr th:if="${#lists.isEmpty(page.records)}">
+                            <td colspan="8" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-inbox fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                                    <p class="mb-1 fw-semibold">未找到符合当前多条件组合筛选的设备</p>
+                                    <small>您可以尝试清空筛选关键词或更换所属实验室重试。</small>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- 设备行数据渲染 -->
+                        <tr th:each="item : ${page.records}">
+                            <td>
+                                <code class="fw-bold text-dark" th:text="${item.assetCode}">DEMO-COM-001</code>
+                                <span th:if="${item.isDemo == 1}" class="badge bg-secondary-subtle text-secondary ms-1" style="font-size: 0.65rem;">演示</span>
+                            </td>
+                            <td>
+                                <a th:href="@{'/equipment/detail/' + ${item.eqId}}" class="fw-semibold text-primary text-decoration-none" th:text="${item.eqName}">
+                                    高性能图形工作站
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fw-medium text-dark" th:text="${item.labName}">计算机工程学院实验室</div>
+                                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i><span th:text="${item.fullLocation}">二号教学楼 2307</span></div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border" th:text="${item.category}">计算机硬件</span>
+                            </td>
+                            <td>
+                                <small class="text-muted text-truncate d-inline-block" style="max-width: 160px;" th:text="${item.modelSpec != null ? item.modelSpec : '—'}" th:title="${item.modelSpec}">
+                                    Dell Precision 3660
+                                </small>
+                            </td>
+                            <td>
+                                <!-- 全站教师统一格式化规范：统一显示为 姓＋老师 -->
+                                <span class="badge bg-light text-primary border"
+                                      th:text="${@teacherNameUtil.formatTeacherName(item.keeper)}">李老师</span>
+                            </td>
+                            <td>
+                                <span th:class="${item.statusBadgeClass}" th:text="${item.statusText}">空闲</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- 详情链接 (所有师生可用) -->
+                                    <a th:href="@{'/equipment/detail/' + ${item.eqId}}" class="btn btn-sm btn-outline-custom" title="查看设备详情与位置">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <!-- 普通师生借用操作按钮 (仅空闲状态且非管理员显示) -->
+                                    <button th:if="${item.status == 0 and session.SESSION_USER != null and !session.SESSION_USER.isAdmin()}"
+                                            type="button" class="btn btn-sm btn-primary"
+                                            data-bs-toggle="modal" data-bs-target="#borrowModal"
+                                            th:data-eq-id="${item.eqId}"
+                                            th:data-eq-name="${item.eqName}"
+                                            th:data-asset-code="${item.assetCode}"
+                                            title="办理借用">
+                                        <i class="bi bi-cart-plus me-1"></i>借用
+                                    </button>
+
+                                    <!-- 管理员修改按钮 -->
+                                    <a th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin()}"
+                                       th:href="@{'/equipment/edit/' + ${item.eqId}}"
+                                       class="btn btn-sm btn-outline-primary" title="编辑设备参数">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <!-- 管理员切换维修/空闲按钮 -->
+                                    <form th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin() and item.status == 0}"
+                                          th:action="@{'/equipment/status/' + ${item.eqId}}" method="post" class="d-inline">
+                                        <input type="hidden" name="status" value="2">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="设置为维修中"
+                                                onclick="return confirm('确定将该设备设为维修状态吗？');">
+                                            <i class="bi bi-wrench"></i>
+                                        </button>
+                                    </form>
+
+                                    <form th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin() and item.status == 2}"
+                                          th:action="@{'/equipment/status/' + ${item.eqId}}" method="post" class="d-inline">
+                                        <input type="hidden" name="status" value="0">
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="恢复为空闲"
+                                                onclick="return confirm('确定将维修完毕的设备恢复为空闲吗？');">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- 管理员归档逻辑删除按钮 (借出中不可归档) -->
+                                    <form th:if="${session.SESSION_USER != null and session.SESSION_USER.isAdmin() and item.status != 1}"
+                                          th:action="@{'/equipment/archive/' + ${item.eqId}}" method="post" class="d-inline"
+                                          onsubmit="return confirm('【归档确认】确定将该设备从在库台账中归档移除吗？设备历史借用凭据将完好保留。');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="归档设备">
+                                            <i class="bi bi-archive"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页组件 (保持组合检索参数) -->
+                <div class="custom-card-header border-top border-bottom-0 py-3" th:if="${page.pages > 1}">
+                    <div class="small text-muted">
+                        当前第 <strong th:text="${page.current}">1</strong> / <strong th:text="${page.pages}">1</strong> 页
+                        (共 <span th:text="${page.total}">0</span> 条记录)
+                    </div>
+
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0">
+                            <!-- 上一页 -->
+                            <li class="page-item" th:classappend="${page.current <= 1 ? 'disabled' : ''}">
+                                <a class="page-link"
+                                   th:href="@{/equipment/list(pageNum=${page.current - 1}, keyword=${queryDTO.keyword}, labId=${queryDTO.labId}, status=${queryDTO.status}, category=${queryDTO.category}, assetCode=${queryDTO.assetCode})}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            <!-- 页码循环 -->
+                            <li class="page-item" th:each="p : ${#numbers.sequence(1, page.pages)}"
+                                th:classappend="${p == page.current ? 'active' : ''}">
+                                <a class="page-link"
+                                   th:href="@{/equipment/list(pageNum=${p}, keyword=${queryDTO.keyword}, labId=${queryDTO.labId}, status=${queryDTO.status}, category=${queryDTO.category}, assetCode=${queryDTO.assetCode})}"
+                                   th:text="${p}">1</a>
+                            </li>
+
+                            <!-- 下一页 -->
+                            <li class="page-item" th:classappend="${page.current >= page.pages ? 'disabled' : ''}">
+                                <a class="page-link"
+                                   th:href="@{/equipment/list(pageNum=${page.current + 1}, keyword=${queryDTO.keyword}, labId=${queryDTO.labId}, status=${queryDTO.status}, category=${queryDTO.category}, assetCode=${queryDTO.assetCode})}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- 师生快捷借用模态弹窗 -->
+<div class="modal fade" id="borrowModal" tabindex="-1" aria-labelledby="borrowModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" id="borrowModalLabel">
+                    <i class="bi bi-cart-check-fill text-primary me-1"></i> 办理设备借用申请
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/borrow/apply}" method="post">
+                <div class="modal-body p-4">
+                    <input type="hidden" name="eqId" id="modalEqId">
+
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="mb-1"><small class="text-muted">拟借用设备：</small> <strong id="modalEqName" class="text-dark">设备名称</strong></div>
+                        <div><small class="text-muted">资产编号：</small> <code id="modalAssetCode" class="fw-bold">DEMO-001</code></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label required" for="borrowReason">借用用途及课程安排</label>
+                        <textarea class="form-control" id="borrowReason" name="borrowReason" rows="3"
+                                  placeholder="请详细说明实验课程、指导教师及实验用途（如：软件工程综合实训模块开发）..." required></textarea>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label" for="expectedReturnTime">预计归还时间 (可选)</label>
+                        <input type="datetime-local" class="form-control" id="expectedReturnTime" name="expectedReturnTime">
+                        <small class="text-muted">如不指定，请于实训课程结束后及时送还实验室办理归还验收。</small>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i> 确认借出
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/scripts :: commonScripts}"></div>
+</body>
+</html>

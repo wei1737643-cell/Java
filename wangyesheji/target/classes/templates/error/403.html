@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 无访问权限 - 天津理工大学中环信息学院实验室设备资产与借用管理系统</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- 全站定制样式规范 -->
+    <link rel="stylesheet" th:href="@{/static/css/custom.css}">
+</head>
+<body>
+
+<div class="transition-wrapper">
+    <div class="transition-card">
+        <div class="transition-icon error">
+            <i class="bi bi-shield-slash-fill"></i>
+        </div>
+
+        <h3 class="transition-title text-danger">403 访问权限受限</h3>
+        <p class="transition-subtitle">
+            安全拦截：您当前的账号角色无权直接访问该管理员功能或查看其他用户的私有记录。
+        </p>
+
+        <div class="transition-meta-box">
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">拦截原因：</span>
+                <span class="transition-meta-val text-danger">角色越权拦截 (RequireRole Guard)</span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">安全建议：</span>
+                <span class="transition-meta-val">如需管理权限，请联系实验中心管理员授权。</span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-primary px-4 py-2 fw-semibold">
+                <i class="bi bi-house-door-fill me-1"></i> 返回我的工作台
+            </a>
+            <a th:href="@{/equipment/list}" class="btn btn-outline-custom px-4 py-2">
+                <i class="bi bi-search me-1"></i> 查看设备台账
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

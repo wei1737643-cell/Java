@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录认证成功 - 天津理工大学中环信息学院实验室设备资产与借用管理系统</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- 全站定制样式规范 -->
+    <link rel="stylesheet" th:href="@{/static/css/custom.css}">
+</head>
+<body>
+
+<div class="transition-wrapper">
+    <div class="transition-card">
+        <!-- 成功徽标 -->
+        <div class="transition-icon success">
+            <i class="bi bi-shield-fill-check"></i>
+        </div>
+
+        <h3 class="transition-title">身份认证成功</h3>
+        <p class="transition-subtitle">
+            欢迎登录，<strong class="text-primary" th:text="${displayName}">张老师</strong>！
+            系统已完成会话建立与权限鉴权，正在为您准备工作台。
+        </p>
+
+        <!-- 元数据信息展示框 -->
+        <div class="transition-meta-box">
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">用户账号：</span>
+                <span class="transition-meta-val" th:text="${user.username}">teacher01</span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">系统称谓：</span>
+                <span class="transition-meta-val" th:text="${displayName}">张老师</span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">认证权限角色：</span>
+                <span class="transition-meta-val">
+                    <span th:if="${user.isAdmin()}" class="badge bg-primary text-white">系统管理员 (ADMIN)</span>
+                    <span th:if="${!user.isAdmin() and user.userType == 'TEACHER'}" class="badge bg-success text-white">专任教师 (TEACHER)</span>
+                    <span th:if="${!user.isAdmin() and user.userType != 'TEACHER'}" class="badge bg-info text-white">在校学生 (STUDENT)</span>
+                </span>
+            </div>
+            <div class="transition-meta-row">
+                <span class="transition-meta-label">目标工作台：</span>
+                <span class="transition-meta-val text-primary" th:text="${user.isAdmin() ? '管理员专属工作台' : '师生实验教学工作台'}">工作台</span>
+            </div>
+        </div>
+
+        <!-- 3秒倒计时进度条 -->
+        <div class="countdown-bar-container">
+            <div id="countdownBar" class="countdown-bar"></div>
+        </div>
+
+        <div class="text-muted small mb-4">
+            页面将在 <strong id="countdownNumber" class="text-primary fs-5" th:text="${countdownSeconds}">3</strong> 秒后自动跳转...
+        </div>
+
+        <!-- 立即跳转操作按钮 -->
+        <div>
+            <a th:href="@{${targetWorkbench}}" id="redirectNowBtn" class="btn btn-primary px-4 py-2 fw-semibold">
+                <i class="bi bi-arrow-right-circle-fill me-1"></i> 立即进入工作台
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/static/js/custom.js}"></script>
+</body>
+</html>
